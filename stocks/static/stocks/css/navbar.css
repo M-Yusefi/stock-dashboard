@@ -1,0 +1,242 @@
+/* Navigatiebalk. De themakleuren zijn gedeeld via base.css. */
+#navbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 24px;
+
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    margin-bottom: 0;
+    padding: 12px 20px;
+    background: rgba(17, 28, 47, .82);
+    border: 1px solid rgba(var(--accent-secondary-rgb), .12);
+    border-radius: 16px;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+
+    color: var(--text-primary);
+
+
+    /* Logo en naam links */
+    #navbar_link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 48px;
+
+        color: var(--text-primary);
+        text-decoration: none;
+        font-size: 17px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    #navbar_link img {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+
+        object-fit: cover;
+        object-position: center;
+
+        border-radius: 50%;
+        border: 2px solid var(--border-color);
+
+        background: var(--bg-card);
+    }
+
+    /* Zoekbalk en ticker-suggesties */
+    #ticker-search-form {
+        display: flex;
+        align-items: center;
+
+        width: 100%;
+        min-width: 0;
+        min-height: 48px;
+
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        overflow: hidden;
+
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #ticker-search-form:focus-within {
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.2);
+    }
+
+    #ticker-input {
+        flex: 1 1 auto;
+        width: 0;
+        min-width: 0;
+        min-height: 48px;
+        padding: 11px 16px;
+
+        background: transparent;
+        border: none;
+        outline: none;
+
+        color: var(--text-primary);
+        font-size: 16px;
+        line-height: 1.25;
+    }
+
+    #ticker-input::placeholder {
+        color: var(--text-muted);
+    }
+
+    #ticker-search-form button {
+        min-width: 75px;
+        min-height: 48px;
+        padding: 10px 14px;
+        flex: 0 0 auto;
+
+        background: var(--accent-primary);
+        border: none;
+
+        color: var(--text-primary);
+        cursor: pointer;
+
+        transition: background-color 0.2s ease;
+    }
+
+    #ticker-search-form button:hover {
+        background: var(--accent-hover);
+    }
+
+    /* Registreren en inloggen rechts */
+    .navbar-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 18px;
+    }
+
+    .navbar-action {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 48px;
+        padding: 8px 2px;
+
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+
+        transition: color 0.2s ease;
+    }
+
+    #navbar_link:hover,
+    .navbar-action:hover {
+        color: var(--accent-secondary);
+    }
+
+    #navbar_link:focus-visible,
+    .navbar-action:focus-visible,
+    #ticker-input:focus-visible,
+    #ticker-search-form button:focus-visible {
+        outline: 2px solid var(--accent-secondary);
+        outline-offset: 2px;
+    }
+
+    .navbar-action svg {
+        width: 20px;
+        height: 20px;
+
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+}
+
+@media (max-width: 900px) {
+    /* Verplaats de zoekbalk naar een eigen rij op smallere schermen. */
+    #navbar {
+        grid-template-columns: 1fr auto;
+        gap: 14px 20px;
+        padding: 12px 16px;
+    }
+
+    #ticker-search-form {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .navbar-actions {
+        gap: 14px;
+    }
+}
+
+@media (max-width: 500px) {
+    /* Stapel de navigatie-elementen en centreer de links op mobiel. */
+    #navbar {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 10px;
+        border-radius: 14px;
+    }
+
+    #navbar_link {
+        justify-self: center;
+        font-size: 16px;
+    }
+
+    #ticker-input {
+        padding: 11px 10px;
+    }
+
+    #ticker-search-form button {
+        min-width: 68px;
+        padding: 10px 8px;
+    }
+
+    .navbar-actions {
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .navbar-action {
+        gap: 6px;
+        padding: 8px 4px;
+        font-size: 13px;
+    }
+
+    #navbar_link img {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+    }
+}
+
+@media (max-width: 360px) {
+    #navbar {
+        padding: 8px;
+    }
+
+    #navbar_link {
+        gap: 8px;
+        font-size: 15px;
+    }
+
+    #navbar_link img {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+    }
+
+    #ticker-search-form button {
+        min-width: 64px;
+    }
+
+    .navbar-action svg {
+        width: 18px;
+        height: 18px;
+    }
+}

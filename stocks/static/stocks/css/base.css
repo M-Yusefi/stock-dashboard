@@ -1,0 +1,56 @@
+:root {
+  /* Achtergronden */
+  --bg-primary: #080f1c;
+  --bg-secondary: #111827;
+  --bg-card: #111c2f;
+
+  /* Accentkleuren */
+  --accent-primary: #0ea5e9;
+  --accent-secondary: #7dd3fc;
+  --accent-secondary-rgb: 125, 211, 252;
+  --accent-hover: #0284c7;
+  --accent-rgb: 14, 165, 233;
+
+  /* Tekstkleuren */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  /* Randkleur */
+  --border-color: #26384b;
+
+  /* Status- en marktkleuren */
+  --warning: #d97706;
+  --warning-indicator: #facc15;
+  --warning-indicator-rgb: 250, 204, 21;
+  --market-up-rgb: 22, 163, 74;
+  --market-down-rgb: 220, 38, 38;
+  --market-up: #16a34a;
+  --market-down: #dc2626;
+  --market-up-bg: rgba(var(--market-up-rgb), .18);
+  --market-down-bg: rgba(var(--market-down-rgb), .18);
+  --market-up-subtle: rgba(var(--market-up-rgb), .10);
+  --market-down-subtle: rgba(var(--market-down-rgb), .10);
+  --market-card-bg: rgba(12, 22, 39, .78);
+  --accent-secondary-bg: rgba(var(--accent-secondary-rgb), .18);
+}
+
+/* Algemene pagina-indeling */
+body {
+  min-height: 100vh;
+  background: var(--bg-primary);
+}
+
+.dashboard-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  padding: clamp(12px, 2.4vw, 20px);
+}
+
+main {
+  width: 100%;
+  min-width: 0;
+}

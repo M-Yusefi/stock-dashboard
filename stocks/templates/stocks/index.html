@@ -1,104 +1,71 @@
 {% extends 'stocks/base.html' %}
+{% load static %}
 
 {% block title %}Dashboard{% endblock %}
 
 {% block content %}
 
 
-<div id="res_container" class="dashboard-home">
+<section class="dashboard-home market-overview" id="res_container" aria-labelledby="market-overview-title">
+    <header class="market-overview-heading">
+        <h1 id="market-overview-title">Market Overview</h1>
+        <p>Current prices for popular markets</p>
+    </header>
 
-    <section class="hero-section">
-        <div class="hero-main">
-            <h1>Understand the market.<br>Analyze your stocks.</h1>
+    <div class="market-grid">
+        <article class="market-card" data-market="sp500">
+            <h2>S&amp;P 500</h2>
+            <strong class="market-card-price" id="market-sp500-price">Loading...</strong>
+            <span class="market-card-change" id="market-sp500-change">Fetching price...</span>
+            <svg class="market-chart" id="market-sp500-chart" viewBox="0 0 520 170" role="img" aria-label="S&amp;P 500 price chart"></svg>
+        </article>
 
-            <label class="hero-search" for="ticker-input">
-                <input
-                    type="text"
-                    id="hero-ticker-input"
-                    aria-label="Search ticker or company"
-                    placeholder="Search ticker or company (e.g. AAPL, MSFT, ASML, NVDA)..."
-                >
-            </label>
+        <article class="market-card" data-market="nasdaq">
+            <h2>Nasdaq</h2>
+            <strong class="market-card-price" id="market-nasdaq-price">Loading...</strong>
+            <span class="market-card-change" id="market-nasdaq-change">Fetching price...</span>
+            <svg class="market-chart" id="market-nasdaq-chart" viewBox="0 0 520 170" role="img" aria-label="Nasdaq price chart"></svg>
+        </article>
 
-            <div class="quick-search">
-                <span>quick-search:</span>
-                <button type="button" data-ticker="AAPL">AAPL</button>
-                <button type="button" data-ticker="NVDA">NVDA</button>
-                <button type="button" data-ticker="TSLA">TSLA</button>
-            </div>
+        <article class="market-card" data-market="gold">
+            <h2>Gold</h2>
+            <strong class="market-card-price" id="market-gold-price">Loading...</strong>
+            <span class="market-card-change" id="market-gold-change">Fetching price...</span>
+            <svg class="market-chart" id="market-gold-chart" viewBox="0 0 520 170" role="img" aria-label="Gold price chart"></svg>
+        </article>
+
+        <article class="market-card" data-market="bitcoin">
+            <h2>Bitcoin</h2>
+            <strong class="market-card-price" id="market-bitcoin-price">Loading...</strong>
+            <span class="market-card-change" id="market-bitcoin-change">Fetching price...</span>
+            <svg class="market-chart" id="market-bitcoin-chart" viewBox="0 0 520 170" role="img" aria-label="Bitcoin price chart"></svg>
+        </article>
+
+        <article class="market-card" data-market="ethereum">
+            <h2>Ethereum</h2>
+            <strong class="market-card-price" id="market-ethereum-price">Loading...</strong>
+            <span class="market-card-change" id="market-ethereum-change">Fetching price...</span>
+            <svg class="market-chart" id="market-ethereum-chart" viewBox="0 0 520 170" role="img" aria-label="Ethereum price chart"></svg>
+        </article>
+
+        <article class="market-card" data-market="crude-oil">
+            <h2>Crude Oil</h2>
+            <strong class="market-card-price" id="market-crude-oil-price">Loading...</strong>
+            <span class="market-card-change" id="market-crude-oil-change">Fetching price...</span>
+            <svg class="market-chart" id="market-crude-oil-chart" viewBox="0 0 520 170" role="img" aria-label="Crude Oil price chart"></svg>
+        </article>
+    </div>
+
+    <section class="market-news" aria-labelledby="market-news-title">
+        <h2 id="market-news-title">Latest market news <span class="news-count" id="market-news-count">0</span></h2>
+        <div id="market-news-content">
+            <p class="empty-state">Loading latest market news...</p>
         </div>
-
-        <aside class="market-preview" aria-label="S&P 500 market preview">
-            <div class="market-preview-heading">
-                <div>
-                    <strong id="index-symbol">^GSPC</strong>
-                    <span id="index-name">(S&P 500)</span>
-                </div>
-                <svg class="trend-icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M3 17l5-5 4 3 7-8"/>
-                    <path d="M14 7h5v5"/>
-                </svg>
-            </div>
-
-            <div class="market-price">
-                <strong id="index-price">Laden...</strong>
-                <span id="index-change">Live data</span>
-            </div>
-
-            <svg id="index-chart" class="preview-chart" viewBox="0 0 520 170" role="img" aria-label="S&P 500 live price chart">
-                <defs>
-                    <linearGradient id="previewFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#60a5fa" stop-opacity=".28"/>
-                        <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
-                    </linearGradient>
-                </defs>
-                <path class="preview-area" d="M0 148 C28 145 42 150 66 138 C88 126 102 132 125 118 C145 108 162 122 184 110 C208 96 222 108 244 94 C264 82 281 91 302 76 C325 61 348 72 366 58 C388 43 402 64 424 48 C446 33 463 45 480 28 C494 17 508 20 520 10 L520 170 L0 170 Z"/>
-                <path class="preview-line" d="M0 148 C28 145 42 150 66 138 C88 126 102 132 125 118 C145 108 162 122 184 110 C208 96 222 108 244 94 C264 82 281 91 302 76 C325 61 348 72 366 58 C388 43 402 64 424 48 C446 33 463 45 480 28 C494 17 508 20 520 10"/>
-            </svg>
-
-            <div class="market-summary">
-                <div><span>Volume:</span><strong id="index-volume">--</strong></div>
-                <div><span>Day range:</span><strong id="index-day-range">--</strong></div>
-                <div><span>52W range:</span><strong id="index-52w-range">--</strong></div>
-            </div>
-        </aside>
     </section>
+</section>
 
-    <section class="feature-section">
-        <article class="feature-card">
-            <h5>Price Analysis</h5>
-            <p>Koersverloop en relatieve<br>beweging</p>
-            <dl>
-                <div><dt>Huidige Koers:</dt><dd id="card-current-price">Laden...</dd></div>
-                <div><dt></dt><dd id="card-price-change" class="positive">Laden...</dd></div>
-                <div><dt>Open:</dt><dd id="card-open-price">--</dd></div>
-                <div><dt>Close:</dt><dd id="card-close-price">--</dd></div>
-            </dl>
-        </article>
+{% endblock %}
 
-        <article class="feature-card">
-            <h5>Market Statistics</h5>
-            <p>Kengetallen voor volatiliteit en<br>liquiditeit</p>
-            <dl>
-                <div><dt>Gemiddelde Koers (30D):</dt><dd id="card-average-price">--</dd></div>
-                <div><dt>Hoogste Waarde (52W):</dt><dd id="card-52w-high">--</dd></div>
-                <div><dt>Laagste Waarde (52W):</dt><dd id="card-52w-low">--</dd></div>
-                <div><dt>Handelsvolume:</dt><dd id="card-volume">--</dd></div>
-            </dl>
-        </article>
-
-        <article class="feature-card">
-            <h5>Historical Data</h5>
-            <p>Terugkijken op eerdere<br>koersfasen</p>
-            <dl>
-                <div><dt>Trendinslagen</dt></div>
-                <div><dt>Historische reeksen</dt></div>
-                <div><dt>Vergelijking over tijd</dt></div>
-                <div><dt>Pieken/dalen</dt></div>
-            </dl>
-        </article>
-    </section>
-
-</div>
-
+{% block page_scripts %}
+    <script src="{% static 'stocks/js/index.js' %}"></script>
 {% endblock %}

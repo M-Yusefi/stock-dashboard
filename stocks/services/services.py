@@ -4,80 +4,38 @@ import yfinance as yf
 
 from dotenv import load_dotenv
 
-def api_res(ticker):
-    
-    load_dotenv()
-    api_key = os.getenv("FINANCIAL_DATA_API_KEY")
-
-    if not api_key:
-        raise ValueError("API-key ontbreekt")
-   
-    url = "https://financialdata.net/api/v1/stock-prices"
-
-    params = {
-        "identifier": ticker,
-        "key": api_key
-    }
-
-
-    response = requests.get(url, params=params, timeout=10)
-    response.raise_for_status()
-    
-    return response.json()
-
-
-def get_market_index_data(ticker="^GSPC"):
+## Haalt de gegevens van de standard aandelen in de index pagina
+def get_market_index_data(ticker):
+    # 1. Maak een ticker-object aan
     index = yf.Ticker(ticker)
+
+    # 2. Haal alleen de datasets op die nodig zijn voor de overview
     info = index.info
     history = index.history(period="1mo", interval="1d", auto_adjust=False)
+    news = index.news[:4]
 
     price = info.get("regularMarketPrice") or info.get("previousClose")
     previous_close = info.get("regularMarketPreviousClose") or info.get("previousClose")
-    change = info.get("regularMarketChange")
     change_percent = info.get("regularMarketChangePercent")
 
-    if change is None and price is not None and previous_close is not None:
-        change = price - previous_close
-    if change_percent is None and change is not None and previous_close:
-        change_percent = (change / previous_close) * 100
+    if change_percent is None and price is not None and previous_close:
+        change_percent = ((price - previous_close) / previous_close) * 100
 
-    chart = []
-    average_close = None
-    if not history.empty:
-        history = history.reset_index()
-        records = history.to_dict(orient="records")
-        for record in records:
-            chart.append({
-                "date": record["Date"].strftime("%Y-%m-%d"),
-                "close": record.get("Close"),
-                "open": record.get("Open"),
-                "high": record.get("High"),
-                "low": record.get("Low"),
-                "volume": record.get("Volume"),
-            })
-        closes = [record.get("close") for record in chart if record.get("close") is not None]
-        if closes:
-            average_close = sum(closes) / len(closes)
+    chart = [
+        {"close": close}
+        for close in history["Close"].tolist()
+    ] if not history.empty else []
 
     return {
-        "symbol": "^GSPC",
-        "name": info.get("shortName") or "S&P 500",
+        "symbol": ticker,
+        "name": info.get("shortName"),
         "price": price,
-        "previous_close": previous_close,
-        "open": info.get("regularMarketOpen") or info.get("open"),
-        "average_close": average_close,
-        "change": change,
         "change_percent": change_percent,
-        "volume": info.get("regularMarketVolume") or info.get("volume"),
-        "day_high": info.get("regularMarketDayHigh") or info.get("dayHigh"),
-        "day_low": info.get("regularMarketDayLow") or info.get("dayLow"),
-        "fifty_two_week_high": info.get("fiftyTwoWeekHigh"),
-        "fifty_two_week_low": info.get("fiftyTwoWeekLow"),
-        "market_state": info.get("marketState"),
         "chart": chart,
+        "news": news,
     }
 
-
+## Haalt de market gegevens van de opgezochte aandeel
 def get_stock_data(ticker, period="1mo"):
     # 1. Maak een ticker-object aan
     stock = yf.Ticker(ticker.upper())
@@ -182,4 +140,3 @@ def get_stock_data(ticker, period="1mo"):
         "history": history,
         "news": news,
     }
-

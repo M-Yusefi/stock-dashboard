@@ -4,16 +4,30 @@ from django.conf import settings
 from django.shortcuts import render
 from django.http import JsonResponse
 
-from .services.services import api_res
 from .services.services import get_stock_data
 from .services.services import get_market_index_data
 from .analytics.stock_analyse import analyse
 
+## Index functies
+MARKET_SYMBOLS = {"^GSPC", "^IXIC", "GC=F", "BTC-USD", "ETH-USD", "CL=F"}
 
 def index(request):
     return render(request, 'stocks/index.html')
 
 
+def market_index(request):
+    ticker = request.GET.get("ticker")
+
+    if ticker not in MARKET_SYMBOLS:
+        return JsonResponse({"error": "Unsupported market."}, status=400)
+
+    try:
+        return JsonResponse(get_market_index_data(ticker))
+    except Exception as exc:
+        return JsonResponse({"error": str(exc)}, status=502)
+
+
+## Search functions
 def load_ticker_data():
     ticker_file = settings.BASE_DIR / "nasdaq_full_tickers.json"
     return [
@@ -28,23 +42,14 @@ def load_ticker_data():
         for stock in json.loads(ticker_file.read_text(encoding="utf-8"))
     ]
 
-
 def ticker_suggestions(request):
     return JsonResponse({"tickers": load_ticker_data()})
-
-
-def market_index(request):
-    try:
-        return JsonResponse(get_market_index_data("^GSPC"))
-    except Exception as exc:
-        return JsonResponse({"error": str(exc)}, status=502)
-
 
 def search_stock(request):
     ticker = request.GET.get("ticker")
     period = request.GET.get("period", "1mo")
     valid_periods = {
-        "1d", "5d", "1mo", "2mo", "3mo", "6mo",
+        "5d", "1mo", "2mo", "3mo", "6mo",
         "1y", "2y", "5y", "10y", "ytd", "max",
     }
 
