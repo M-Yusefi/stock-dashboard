@@ -1,6 +1,9 @@
-"""Haalt gegevens op bij Yahoo Finance en zet ze om naar het formaat van de frontend."""
+"""Service voor zoeken: tickersuggesties en de gegevens van een aandeel."""
+
+import json
 
 import yfinance as yf
+from django.conf import settings
 
 # Kolomnamen van yfinance en de namen die de frontend gebruikt.
 HISTORY_COLUMNS = {
@@ -15,34 +18,15 @@ HISTORY_COLUMNS = {
     "Stock Splits": "stock_splits",
 }
 
+# Velden uit het tickerbestand die de zoeksuggesties nodig hebben.
+TICKER_FIELDS = ("symbol", "name", "sector", "country", "ipoyear", "industry")
 
-def get_market_index_data(ticker):
-    """Gegevens voor één marktkaart op de startpagina."""
-    index = yf.Ticker(ticker)
 
-    info = index.info
-    history = index.history(period="1mo", interval="1d", auto_adjust=False)
-    news = index.news[:4]
+def load_ticker_data():
+    ticker_file = settings.BASE_DIR / "nasdaq_full_tickers.json"
+    stocks = json.loads(ticker_file.read_text(encoding="utf-8"))
 
-    price = info.get("regularMarketPrice") or info.get("previousClose")
-    previous_close = info.get("regularMarketPreviousClose") or info.get("previousClose")
-    change_percent = info.get("regularMarketChangePercent")
-
-    if change_percent is None and price is not None and previous_close:
-        change_percent = ((price - previous_close) / previous_close) * 100
-
-    chart = []
-    if not history.empty:
-        chart = [{"close": close} for close in history["Close"].tolist()]
-
-    return {
-        "symbol": ticker,
-        "name": info.get("shortName"),
-        "price": price,
-        "change_percent": change_percent,
-        "chart": chart,
-        "news": news,
-    }
+    return [{field: stock[field] for field in TICKER_FIELDS} for stock in stocks]
 
 
 def get_stock_data(ticker, period="1mo"):

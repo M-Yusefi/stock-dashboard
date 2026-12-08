@@ -5,8 +5,8 @@ from django.test import SimpleTestCase
 from django.urls import reverse
 
 from .analytics.stock_analyse import analyse
-from .services.services import get_market_index_data, get_stock_data
-from .views import MARKETS
+from .services.index import MARKETS, get_market_index_data
+from .services.search import get_stock_data
 
 
 def day(date, open_price, high, low, close, volume=1000):
@@ -49,7 +49,7 @@ class AnalyseTests(SimpleTestCase):
 
 
 class ServiceTests(SimpleTestCase):
-    @patch("stocks.services.services.yf.Ticker")
+    @patch("stocks.services.search.yf.Ticker")
     def test_stock_data_renames_columns_and_filters_news(self, ticker_class):
         stock = ticker_class.return_value
         stock.info = {"symbol": "AAPL", "regularMarketChangePercent": 1.234}
@@ -71,7 +71,7 @@ class ServiceTests(SimpleTestCase):
         )
         self.assertEqual([article["title"] for article in result["news"]], ["Ja"])
 
-    @patch("stocks.services.services.yf.Ticker")
+    @patch("stocks.services.index.yf.Ticker")
     def test_market_data_calculates_missing_change(self, ticker_class):
         market = ticker_class.return_value
         market.info = {"regularMarketPrice": 110, "previousClose": 100}
