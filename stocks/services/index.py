@@ -15,7 +15,9 @@ MARKET_SYMBOLS = {market["ticker"] for market in MARKETS}
 
 
 def get_market_index_data(ticker):
-    """Gegevens voor één marktkaart op de startpagina."""
+    """Haalt bij Yahoo Finance de gegevens voor één marktkaart op:
+    koers, verandering in procenten, grafiek van een maand en vier nieuwsberichten.
+    """
     index = yf.Ticker(ticker)
 
     info = index.info

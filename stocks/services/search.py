@@ -23,6 +23,9 @@ TICKER_FIELDS = ("symbol", "name", "sector", "country", "ipoyear", "industry")
 
 
 def load_ticker_data():
+    """Leest het tickerbestand en houdt per aandeel alleen de velden over
+    die de zoeksuggesties nodig hebben.
+    """
     ticker_file = settings.BASE_DIR / "nasdaq_full_tickers.json"
     stocks = json.loads(ticker_file.read_text(encoding="utf-8"))
 
@@ -30,7 +33,9 @@ def load_ticker_data():
 
 
 def get_stock_data(ticker, period="1mo"):
-    """Gegevens voor de analysepagina van een gezocht aandeel."""
+    """Haalt bij Yahoo Finance alles op voor de analysepagina:
+    bedrijfsinfo, actuele koers, koershistorie en nieuws.
+    """
     stock = yf.Ticker(ticker.upper())
 
     info = stock.info
@@ -46,6 +51,7 @@ def get_stock_data(ticker, period="1mo"):
 
 
 def _company_info(info):
+    """Kiest de bedrijfsgegevens uit het antwoord van Yahoo en geeft ze vaste namen."""
     return {
         "symbol": info.get("symbol"),
         "name": info.get("longName") or info.get("shortName"),
@@ -59,6 +65,9 @@ def _company_info(info):
 
 
 def _quote(info):
+    """Kiest de actuele koersgegevens uit het antwoord van Yahoo.
+    Sommige velden hebben een reserve voor als de eerste waarde ontbreekt.
+    """
     return {
         "price": info.get("regularMarketPrice") or info.get("currentPrice"),
         "pre_market_price": info.get("preMarketPrice"),
@@ -75,7 +84,9 @@ def _quote(info):
 
 
 def _history_records(history):
-    """Zet de koers-DataFrame om naar een lijst met één dict per handelsdag."""
+    """Zet de koerstabel van yfinance om naar een lijst met één dict per handelsdag,
+    zodat die als JSON verstuurd kan worden.
+    """
     if history.empty:
         return []
 
@@ -86,7 +97,9 @@ def _history_records(history):
 
 
 def _news_about(ticker, raw_news):
-    """Houdt alleen de nieuwsartikelen over die de gevraagde ticker noemen."""
+    """Houdt alleen de artikelen over die de gevraagde ticker noemen
+    en zet ze om naar het formaat van de nieuwskaarten.
+    """
     news = []
 
     for item in raw_news:

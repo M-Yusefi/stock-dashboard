@@ -1,4 +1,4 @@
-// De markten staan in views.py; de template zet ze als marktkaarten op de pagina.
+// De markten staan in services/index.py; de template zet ze als marktkaarten op de pagina.
 const markets = Array.from(document.querySelectorAll(".market-card"), card => ({
   id: card.dataset.market,
   ticker: card.dataset.ticker
@@ -11,14 +11,14 @@ const marketNewsCount = document.getElementById("market-news-count");
 const marketNewsByMarket = new Map();
 let marketRefreshInterval;
 
-// Zet een API-waarde om naar een getal; ontbrekende waarden worden NaN.
+/** Zet een API-waarde om naar een getal; een ontbrekende waarde wordt NaN. */
 function toNumber(value) {
   if (value === null || value === undefined || value === "") return NaN;
 
   return Number(value);
 }
 
-// Zet Yahoo's nieuwsformaat om naar het formaat van de nieuwskaarten.
+/** Zet de eerste vier nieuwsberichten van Yahoo om naar het formaat van de nieuwskaarten. */
 function normalizeMarketNews(articles) {
   if (!Array.isArray(articles)) return [];
 
@@ -43,11 +43,13 @@ function normalizeMarketNews(articles) {
   });
 }
 
-// Toont maximaal vier nieuwsartikelen per markt in dezelfde tijdlijn als de zoekpagina.
+/** Voegt het nieuws van alle markten samen, haalt dubbele artikelen weg en toont het. */
 function renderMarketNews() {
   if (!marketNewsContainer) return;
 
-  const news = markets.flatMap(market => marketNewsByMarket.get(market.id) || []);
+  const allNews = markets.flatMap(market => marketNewsByMarket.get(market.id) || []);
+  // Meerdere markten kunnen hetzelfde artikel teruggeven; toon elk artikel één keer.
+  const news = [...new Map(allNews.map(article => [article.title || article.url, article])).values()];
 
   if (marketNewsCount) marketNewsCount.textContent = String(news.length);
   marketNewsContainer.innerHTML = marketNewsByMarket.size
@@ -55,7 +57,7 @@ function renderMarketNews() {
     : '<p class="empty-state">Loading latest market news...</p>';
 }
 
-// Bouwt de SVG-lijngrafiek en het gekleurde gebied onder de lijn.
+/** Tekent de kleine lijngrafiek van een marktkaart als SVG, met een gekleurd vlak eronder. */
 function drawIndexChart(chart, chartData, trendClass) {
   if (!chart) return;
 
@@ -87,7 +89,10 @@ function drawIndexChart(chart, chartData, trendClass) {
     <path class="market-chart-line ${trendClass}" d="${line}"></path>`;
 }
 
-// Haalt de data op en werkt één marktkaart bij.
+/**
+ * Haalt de gegevens van één markt op en werkt prijs, verandering, grafiek en nieuws bij.
+ * Bij een fout toont de kaart dat er geen gegevens zijn.
+ */
 async function loadMarketIndex(market) {
   const priceElement = document.getElementById(`market-${market.id}-price`);
   const changeElement = document.getElementById(`market-${market.id}-change`);
@@ -135,7 +140,7 @@ async function loadMarketIndex(market) {
 }
 
 
-// Laadt de gegevens voor alle marktkaarten.
+/** Laadt alle marktkaarten tegelijk; dit gebeurt ook bij elke verversing. */
 function loadMarketOverview() {
   markets.forEach(loadMarketIndex);
 }

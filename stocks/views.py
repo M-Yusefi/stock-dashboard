@@ -14,10 +14,14 @@ VALID_PERIODS = {
 
 # Startpagina
 def index(request):
+    """Toont de startpagina met een lege kaart per markt; de koersen laadt JavaScript."""
     return render(request, "stocks/index.html", {"markets": MARKETS})
 
 
 def market_index(request):
+    """Geeft de gegevens van één markt als JSON.
+    Onbekende ticker: status 400. Fout bij het ophalen: status 502.
+    """
     ticker = request.GET.get("ticker")
 
     if ticker not in MARKET_SYMBOLS:
@@ -31,10 +35,14 @@ def market_index(request):
 
 # Zoeken
 def ticker_suggestions(request):
+    """Geeft alle tickers als JSON, voor de suggesties in het zoekveld."""
     return JsonResponse({"tickers": load_ticker_data()})
 
 
 def search_stock(request):
+    """Geeft gegevens en analyse van het gezochte aandeel als JSON.
+    Een onbekende periode wordt vervangen door de standaardperiode.
+    """
     ticker = request.GET.get("ticker")
     period = request.GET.get("period", DEFAULT_PERIOD)
 

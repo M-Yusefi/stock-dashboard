@@ -6,7 +6,10 @@ const PERIODS = [
   ["1y", "1y"], ["2y", "2y"], ["5y", "5y"], ["10y", "10y"], ["ytd", "YTD"], ["max", "Max"]
 ];
 
-/** Maakt één kaart met een label, waarde en optionele extra informatie. */
+/**
+ * Maakt de HTML van één cijfertegel. `detailPlacement` bepaalt waar de extra
+ * informatie staat: onder de waarde, bij het label of naast het bedrag.
+ */
 function card(label, amount, detail = "", variant = "", detailPlacement = "below") {
   const inlineLabel = detailPlacement === "label";
   const inlineAmount = detailPlacement === "amount";
@@ -24,12 +27,12 @@ function card(label, amount, detail = "", variant = "", detailPlacement = "below
   </article>`;
 }
 
-/** Maakt meerdere kaarten op basis van een lijst met kaartgegevens. */
+/** Maakt een tegel voor elk item in de lijst en plakt de HTML aan elkaar. */
 function cardGrid(items) {
   return items.map(item => card(...item)).join("");
 }
 
-/** Bouwt het bedrijfsoverzicht met naam, sector, industrie en marktkapitalisatie. */
+/** Maakt het bedrijfsprofiel; een lange omschrijving wordt ingekort en is uit te klappen. */
 function companyProfile(company, ticker, marketCap) {
   const website = externalUrl(company.website);
   const description = String(orNA(company.description));
@@ -68,7 +71,7 @@ function companyProfile(company, ticker, marketCap) {
   </section>`;
 }
 
-/** Bouwt een tabel met historische koersgegevens en dagelijkse veranderingen. */
+/** Maakt de uitklapbare koerstabel, nieuwste dag bovenaan, met stijging en daling gekleurd. */
 function historyTable(history, analysis, code) {
   const rows = history.map((record, index) => ({ record, index }))
     .reverse()
@@ -107,7 +110,7 @@ function historyTable(history, analysis, code) {
   </details>`;
 }
 
-/** Knoppen om de periode van de grafiek te kiezen. */
+/** Maakt de periodeknoppen en markeert de gekozen periode. */
 function periodButtons(selected) {
   return `<div class="periode-buttons" aria-label="Historical period">
     ${PERIODS.map(([period, label]) => `
@@ -121,7 +124,7 @@ function periodButtons(selected) {
   </div>`;
 }
 
-/** Kop met naam, actuele koers, pre-marketkoers en beursstatus. */
+/** Maakt de kop met naam, koers, dagverandering, pre-marketkoers en beursstatus. */
 function stockHeader(ticker, company, quote, code) {
   const change = Number(quote.change);
   const hasMarketChange = quote.change !== null
@@ -176,7 +179,7 @@ function stockHeader(ticker, company, quote, code) {
       </header>`;
 }
 
-/** De volledige analysepagina van één aandeel als HTML. */
+/** Zet alle onderdelen samen tot de HTML van de analysepagina van één aandeel. */
 function stockView({ ticker, period, company, quote, history, news, analysis, lastDay, code }) {
   const quoteStatistics = [
     ["Previous close", formatCurrency(quote.previous_close, code)],
@@ -220,9 +223,11 @@ function stockView({ ticker, period, company, quote, history, news, analysis, la
                 <span><i class="chart-legend-mark average"></i>Historical average</span>
               </div>
             </div>
-            <canvas id="myChart" role="img" aria-label="Historical closing prices"></canvas>
+            <div class="chart-canvas">
+              <canvas id="myChart" role="img" aria-label="Historical closing prices"></canvas>
+            </div>
+            ${periodButtons(period)}
           </div>
-          ${periodButtons(period)}
         </div>
 
         <section class="market-section stock-panel">

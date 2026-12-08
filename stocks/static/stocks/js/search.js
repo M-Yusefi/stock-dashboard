@@ -8,7 +8,7 @@ const results = document.getElementById("res_container");
 let tickers = [];
 let selectedPeriod = "1mo";
 
-/** Haalt alle ticker-suggesties op en bewaart deze in het geheugen. */
+/** Haalt eenmalig alle tickers op en bewaart ze voor de suggesties. */
 async function loadTickers() {
   try {
     const response = await fetch(tickerSuggestionsUrl);
@@ -23,7 +23,10 @@ async function loadTickers() {
   }
 }
 
-/** Toont maximaal tien ticker-suggesties die overeenkomen met de zoektekst. */
+/**
+ * Toont hoogstens tien suggesties waarvan het symbool begint met, of de naam
+ * voorkomt in, de getypte tekst.
+ */
 function updateSuggestions() {
   const query = input.value.trim().toUpperCase();
 
@@ -45,7 +48,10 @@ function updateSuggestions() {
     });
 }
 
-/** Zoekt een aandeel en toont alle koers-, analyse- en bedrijfsgegevens. */
+/**
+ * Haalt het getypte aandeel op voor de gekozen periode en toont de analysepagina.
+ * Bij een fout komt er een foutmelding in beeld.
+ */
 async function searchTicker(period = selectedPeriod) {
   const ticker = input.value.trim().toUpperCase();
 

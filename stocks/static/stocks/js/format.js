@@ -1,17 +1,20 @@
 // Opmaak- en hulpfuncties voor alle pagina-onderdelen.
 
-/** Maakt tekst veilig om in HTML te plaatsen. */
+/** Maakt tekens als < en " onschadelijk, zodat tekst veilig in HTML kan (tegen XSS). */
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, char =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char])
 );
 
-/** Waar wanneer de API geen waarde heeft meegegeven. */
+/** Geeft true als een waarde ontbreekt: null, undefined of een lege tekst. */
 const isMissing = (item) => item === null || item === undefined || item === "";
 
 /** Geeft de waarde terug, of "N/V" wanneer die ontbreekt. */
 const orNA = (item) => isMissing(item) ? "N/V" : item;
 
-/** Geeft een getal leesbaar terug, of "N/V" wanneer er geen geldige waarde is. */
+/**
+ * Zet een getal om naar leesbare tekst met hoogstens `digits` decimalen.
+ * Ontbreekt de waarde, dan komt er "N/V"; geen getal blijft ongewijzigd.
+ */
 function formatNumber(item, digits = 2) {
   if (isMissing(item)) return "N/V";
 
@@ -20,7 +23,7 @@ function formatNumber(item, digits = 2) {
   return Number.isFinite(parsed) ? parsed.toLocaleString(undefined, { maximumFractionDigits: digits }) : String(item);
 }
 
-/** Formatteert een waarde als valuta met de opgegeven valuta-code. */
+/** Zet een getal om naar een bedrag in de valuta `code` (standaard USD). */
 function formatCurrency(item, code = "USD") {
   if (isMissing(item)) return "N/V";
 
@@ -35,7 +38,7 @@ function formatCurrency(item, code = "USD") {
   }).format(parsed);
 }
 
-/** Zet een datum om naar een leesbare Nederlandse of lokale datumweergave. */
+/** Zet een datum om naar de notatie van de browser, eventueel met tijd. */
 function formatDate(item, withTime = false) {
   if (!item) return "N/V";
 
@@ -44,7 +47,10 @@ function formatDate(item, withTime = false) {
   return Number.isNaN(parsed.getTime()) ? String(item) : withTime ? parsed.toLocaleString() : parsed.toLocaleDateString();
 }
 
-/** Controleert of een link geldige HTTP(S)-URL is en geeft die terug. */
+/**
+ * Geeft de link terug als het een geldige http(s)-link is, anders null.
+ * Zo komen er geen gevaarlijke links op de pagina.
+ */
 function externalUrl(item) {
   try {
     const url = new URL(item);

@@ -1,6 +1,9 @@
 // Nieuwstijdlijn. Vereist format.js en de variabele newsPlaceholderUrl uit base.html.
 
-/** Bouwt een nieuwstijdlijn, nieuwste artikel eerst. Gebruikt op de startpagina en de analysepagina. */
+/**
+ * Bouwt de HTML van de nieuwskaarten, nieuwste artikel eerst.
+ * Zonder nieuws komt de tekst `emptyMessage` in beeld.
+ */
 function renderNewsTimeline(news, emptyMessage = "No recent news found for this ticker.") {
   if (!news.length) return `<p class="empty-state">${esc(emptyMessage)}</p>`;
 

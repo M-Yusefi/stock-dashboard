@@ -6,6 +6,9 @@ met de sleutels date, open, high, low, close en volume.
 
 
 def analyse(data):
+    """Maakt de volledige analyse van een koerslijst.
+    Bij een lege lijst komt er een foutmelding terug in plaats van cijfers.
+    """
     if not data:
         return {
             "error": "Error",
@@ -21,7 +24,9 @@ def analyse(data):
 
 
 def historical_analysis(data):
-    """Statistieken over de hele periode."""
+    """Berekent de cijfers over de hele periode: gemiddelden, uitersten, volume
+    en de verandering per dag.
+    """
     closing_prices = [day["close"] for day in data]
     trading_volumes = [day["volume"] for day in data]
     daily_ranges = [day["high"] - day["low"] for day in data]
@@ -54,7 +59,9 @@ def historical_analysis(data):
 
 
 def last_trading_day(data, historical):
-    """Cijfers van de nieuwste dag, vergeleken met het gemiddelde van de periode."""
+    """Geeft de cijfers van de nieuwste dag en vergelijkt de slotkoers
+    met de gemiddelde slotkoers van de periode.
+    """
     latest = data[-1]
 
     open_price = latest["open"]
@@ -75,11 +82,14 @@ def last_trading_day(data, historical):
 
 
 def _average(values):
+    """Berekent het gemiddelde van een niet-lege lijst getallen."""
     return sum(values) / len(values)
 
 
 def _percentage_change(day):
-    """Verandering van open naar slot in procenten; 0 als de openingskoers 0 is."""
+    """Verandering van openingskoers naar slotkoers in procenten.
+    Geeft 0 als de openingskoers 0 is, om delen door nul te voorkomen.
+    """
     if day["open"] == 0:
         return 0
 
@@ -87,5 +97,5 @@ def _percentage_change(day):
 
 
 def _last_date_with_close(data, close_price):
-    """Datum van de meest recente dag met deze slotkoers."""
+    """Zoekt van nieuw naar oud de datum van de dag met deze slotkoers."""
     return next(day["date"] for day in reversed(data) if day["close"] == close_price)

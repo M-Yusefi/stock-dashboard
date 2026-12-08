@@ -1,48 +1,26 @@
-
 {% load static %}
 
-<nav id="navbar" class="navbar">
-
-    <!-- Links: Logo en naam -->
-    <a id="navbar_link" href="/">
-        <img
-            src="{% static 'stocks/images/logo.jpg' %}"
-            alt="Stock Dashboard logo"
-        />
+<!-- Zijbalk links: logo, naam en profiel -->
+<aside class="sidebar">
+    <a class="sidebar-brand" href="{% url 'stocks' %}">
+        <img src="{% static 'stocks/images/logo.jpg' %}" alt="Stock Dashboard logo">
         <span>Stock Dashboard</span>
     </a>
 
-    <!-- Midden: Searchbar -->
-    <form id="ticker-search-form" method="get">
-        <input
-            type="text"
-            id="ticker-input"
-            name="ticker"
-            autocapitalize="characters"
-            oninput="this.value = this.value.toUpperCase()"
-            placeholder="Search stock ticker, e.g. AAPL"
-            autocomplete="off"
-            list="ticker-suggestions"
-            required
-        />
-        <datalist id="ticker-suggestions"></datalist>
+    <nav class="sidebar-profile" aria-label="Profile">
+        <div class="profile-card">
+            <span class="profile-avatar" aria-hidden="true">
+                {% if user.is_authenticated %}
+                    {{ user.username|first|upper }}
+                {% else %}
+                    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                {% endif %}
+            </span>
+            <span class="profile-name">{% if user.is_authenticated %}{{ user.username }}{% else %}Guest{% endif %}</span>
+        </div>
 
-        <button type="submit">Search</button>
-    </form>
-
-    <!-- Rechts: Account navigatie -->
-    <div class="navbar-actions">
-
-        <a href="/accounts/register" class="navbar-action">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                <circle cx="10" cy="7" r="4"/>
-                <path d="M20 8v6M17 11h6"/>
-            </svg>
-            <span>Register</span>
-        </a>
-
-        <a href="/accounts/login" class="navbar-action">
+        {% if not user.is_authenticated %}
+        <a href="{% url 'login' %}" class="sidebar-link">
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M10 17l5-5-5-5"/>
                 <path d="M15 12H3"/>
@@ -51,6 +29,35 @@
             <span>Login</span>
         </a>
 
-    </div>
+        <a href="{% url 'register' %}" class="sidebar-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="10" cy="7" r="4"/>
+                <path d="M20 8v6M17 11h6"/>
+            </svg>
+            <span>Register</span>
+        </a>
+        {% endif %}
+    </nav>
+</aside>
 
-</nav>
+<!-- Bovenbalk: zoekveld -->
+<header class="topbar">
+    <form id="ticker-search-form" method="get" role="search">
+        <input
+            type="text"
+            id="ticker-input"
+            name="ticker"
+            autocapitalize="characters"
+            oninput="this.value = this.value.toUpperCase()"
+            placeholder="Search stock ticker, e.g. AAPL"
+            aria-label="Search stock ticker"
+            autocomplete="off"
+            list="ticker-suggestions"
+            required
+        />
+        <datalist id="ticker-suggestions"></datalist>
+
+        <button type="submit">Search</button>
+    </form>
+</header>
