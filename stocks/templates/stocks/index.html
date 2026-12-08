@@ -13,47 +13,14 @@
     </header>
 
     <div class="market-grid">
-        <article class="market-card" data-market="sp500">
-            <h2>S&amp;P 500</h2>
-            <strong class="market-card-price" id="market-sp500-price">Loading...</strong>
-            <span class="market-card-change" id="market-sp500-change">Fetching price...</span>
-            <svg class="market-chart" id="market-sp500-chart" viewBox="0 0 520 170" role="img" aria-label="S&amp;P 500 price chart"></svg>
+        {% for market in markets %}
+        <article class="market-card" data-market="{{ market.id }}" data-ticker="{{ market.ticker }}">
+            <h2>{{ market.name }}</h2>
+            <strong class="market-card-price" id="market-{{ market.id }}-price">Loading...</strong>
+            <span class="market-card-change" id="market-{{ market.id }}-change">Fetching price...</span>
+            <svg class="market-chart" id="market-{{ market.id }}-chart" viewBox="0 0 520 170" role="img" aria-label="{{ market.name }} price chart"></svg>
         </article>
-
-        <article class="market-card" data-market="nasdaq">
-            <h2>Nasdaq</h2>
-            <strong class="market-card-price" id="market-nasdaq-price">Loading...</strong>
-            <span class="market-card-change" id="market-nasdaq-change">Fetching price...</span>
-            <svg class="market-chart" id="market-nasdaq-chart" viewBox="0 0 520 170" role="img" aria-label="Nasdaq price chart"></svg>
-        </article>
-
-        <article class="market-card" data-market="gold">
-            <h2>Gold</h2>
-            <strong class="market-card-price" id="market-gold-price">Loading...</strong>
-            <span class="market-card-change" id="market-gold-change">Fetching price...</span>
-            <svg class="market-chart" id="market-gold-chart" viewBox="0 0 520 170" role="img" aria-label="Gold price chart"></svg>
-        </article>
-
-        <article class="market-card" data-market="bitcoin">
-            <h2>Bitcoin</h2>
-            <strong class="market-card-price" id="market-bitcoin-price">Loading...</strong>
-            <span class="market-card-change" id="market-bitcoin-change">Fetching price...</span>
-            <svg class="market-chart" id="market-bitcoin-chart" viewBox="0 0 520 170" role="img" aria-label="Bitcoin price chart"></svg>
-        </article>
-
-        <article class="market-card" data-market="ethereum">
-            <h2>Ethereum</h2>
-            <strong class="market-card-price" id="market-ethereum-price">Loading...</strong>
-            <span class="market-card-change" id="market-ethereum-change">Fetching price...</span>
-            <svg class="market-chart" id="market-ethereum-chart" viewBox="0 0 520 170" role="img" aria-label="Ethereum price chart"></svg>
-        </article>
-
-        <article class="market-card" data-market="crude-oil">
-            <h2>Crude Oil</h2>
-            <strong class="market-card-price" id="market-crude-oil-price">Loading...</strong>
-            <span class="market-card-change" id="market-crude-oil-change">Fetching price...</span>
-            <svg class="market-chart" id="market-crude-oil-chart" viewBox="0 0 520 170" role="img" aria-label="Crude Oil price chart"></svg>
-        </article>
+        {% endfor %}
     </div>
 
     <section class="market-news" aria-labelledby="market-news-title">

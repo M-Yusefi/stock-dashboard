@@ -1,17 +1,100 @@
-from django.test import TestCase
-from .analytics.stock_analysis import last_trading_day
+from unittest.mock import patch
+
+import pandas as pd
+from django.test import SimpleTestCase
+from django.urls import reverse
+
+from .analytics.stock_analyse import analyse
+from .services.services import get_market_index_data, get_stock_data
+from .views import MARKETS
 
 
-class LastTradingDayTests(TestCase):
-    def test_calculates_percentage_change_when_open_price_is_nonzero(self):
-        data = [{
-            "date": "2026-11-17",
-            "open": 100,
-            "close": 110,
-            "volume": 1000,
-        }]
-        historical = {"average_close_price": 105}
+def day(date, open_price, high, low, close, volume=1000):
+    return {
+        "date": date, "open": open_price, "high": high,
+        "low": low, "close": close, "volume": volume,
+    }
 
-        result = last_trading_day(data, historical)
 
-        self.assertEqual(result["lastday_percetage_changes"], 10)
+class AnalyseTests(SimpleTestCase):
+    def test_empty_history_returns_message(self):
+        self.assertEqual(analyse([])["message"], "This stock has no value to calculate")
+
+    def test_period_statistics(self):
+        result = analyse([
+            day("2026-11-16", 100, 112, 99, 110, 1000),
+            day("2026-11-17", 0, 95, 85, 90, 3000),
+            day("2026-11-18", 100, 111, 98, 110, 2000),
+        ])["historical_analysis"]
+
+        self.assertEqual(result["average_close_price"], 103.33)
+        self.assertEqual(result["highest_close_date"], "2026-11-18")  # laatste bij gelijke stand
+        self.assertEqual(result["lowest_close_date"], "2026-11-17")
+        self.assertEqual(result["highest_price"], 112)
+        self.assertEqual(result["lowest_price"], 85)
+        self.assertEqual(result["average_volume"], 2000)
+        self.assertEqual(result["daily_absolute_changes"], [10, 90, 10])
+        self.assertEqual(result["daily_percentage_changes"], [10, 0, 10])
+
+    def test_last_trading_day(self):
+        result = analyse([
+            day("2026-11-16", 100, 130, 99, 120),
+            day("2026-11-17", 100, 112, 99, 110),
+        ])["last_trading_day"]
+
+        self.assertEqual(result["trading_date"], "2026-11-17")
+        self.assertEqual(result["average_daily_price"], 105)
+        self.assertTrue(result["below_historical_average"])
+        self.assertEqual(result["price_difference"], -5)
+
+
+class ServiceTests(SimpleTestCase):
+    @patch("stocks.services.services.yf.Ticker")
+    def test_stock_data_renames_columns_and_filters_news(self, ticker_class):
+        stock = ticker_class.return_value
+        stock.info = {"symbol": "AAPL", "regularMarketChangePercent": 1.234}
+        stock.history.return_value = pd.DataFrame(
+            {"Close": [10.0], "Adj Close": [9.0]},
+            index=pd.DatetimeIndex(["2026-11-17"], name="Date"),
+        )
+        stock.news = [
+            {"content": {"title": "Ja", "finance": {"stockTickers": [{"symbol": "AAPL"}]}}},
+            {"content": {"title": "Nee", "finance": {"stockTickers": [{"symbol": "MSFT"}]}}},
+        ]
+
+        result = get_stock_data("aapl")
+
+        self.assertEqual(result["quote"]["change_percent"], 1.23)
+        self.assertEqual(
+            result["history"],
+            [{"date": "2026-11-17", "close": 10.0, "adjusted_close": 9.0}],
+        )
+        self.assertEqual([article["title"] for article in result["news"]], ["Ja"])
+
+    @patch("stocks.services.services.yf.Ticker")
+    def test_market_data_calculates_missing_change(self, ticker_class):
+        market = ticker_class.return_value
+        market.info = {"regularMarketPrice": 110, "previousClose": 100}
+        market.history.return_value = pd.DataFrame()
+        market.news = []
+
+        result = get_market_index_data("^GSPC")
+
+        self.assertEqual(result["change_percent"], 10)
+        self.assertEqual(result["chart"], [])
+
+
+class ViewTests(SimpleTestCase):
+    def test_unsupported_market_is_rejected(self):
+        response = self.client.get(reverse("market_index"), {"ticker": "AAPL"})
+
+        self.assertEqual(response.status_code, 400)
+
+    @patch("stocks.views.get_stock_data", return_value={"history": []})
+    def test_unknown_period_falls_back_to_one_month(self, get_data):
+        self.client.get(reverse("search_stock"), {"ticker": "AAPL", "period": "7y"})
+
+        get_data.assert_called_once_with("AAPL", "1mo")
+
+    def test_markets_have_unique_ids(self):
+        self.assertEqual(len({market["id"] for market in MARKETS}), len(MARKETS))

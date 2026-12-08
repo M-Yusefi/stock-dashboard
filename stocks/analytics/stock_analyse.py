@@ -1,6 +1,11 @@
+"""Berekeningen over de historische koersen van een aandeel.
+
+De invoer is een lijst met één dict per handelsdag, van oud naar nieuw,
+met de sleutels date, open, high, low, close en volume.
+"""
+
 
 def analyse(data):
-
     if not data:
         return {
             "error": "Error",
@@ -8,124 +13,79 @@ def analyse(data):
         }
 
     historical = historical_analysis(data)
-    last_day = last_trading_day(data, historical)
 
     return {
         "historical_analysis": historical,
-        "last_trading_day": last_day
+        "last_trading_day": last_trading_day(data, historical)
     }
 
 
 def historical_analysis(data):
+    """Statistieken over de hele periode."""
+    closing_prices = [day["close"] for day in data]
+    trading_volumes = [day["volume"] for day in data]
+    daily_ranges = [day["high"] - day["low"] for day in data]
 
-    daily_absolute_changes = []
-    daily_percentage_changes = []
-    closing_prices = []
-    trading_volumes = []
-    trading_dates = []
-    daily_ranges = []
-
-    for item in data:
-
-        open_price = item['open']
-        close_price = item['close']
-        high_price = item['high']
-        low_price = item['low']
-
-        daily_absolute_changes.append(close_price - open_price)
-
-        if open_price != 0:
-            daily_percentage_changes.append(
-                (close_price - open_price) / open_price * 100
-            )
-        else:
-            daily_percentage_changes.append(0)
-
-        closing_prices.append(close_price)
-        trading_volumes.append(item['volume'])
-        trading_dates.append(item['date'])
-
-        daily_ranges.append(high_price - low_price)
-
-    # Closing price statistics
     highest_close_price = max(closing_prices)
     lowest_close_price = min(closing_prices)
-    average_close_price = sum(closing_prices) / len(closing_prices)
 
-    # Intraday price statistics
-    highest_price = max(item['high'] for item in data)
-    lowest_price = min(item['low'] for item in data)
-
-    average_daily_range = sum(daily_ranges) / len(daily_ranges)
-
-    # Dates of highest and lowest closing prices
-    highest_close_date = ''
-    lowest_close_date = ''
-
-    for item in data:
-        if item['close'] == highest_close_price:
-            highest_close_date = item['date']
-
-        if item['close'] == lowest_close_price:
-            lowest_close_date = item['date']
-
-    # Volume statistics
-    average_volume = sum(trading_volumes) / len(trading_volumes)
-    highest_volume = max(trading_volumes)
-    lowest_volume = min(trading_volumes)
-
-    historical_results = {
-        "average_close_price": round(average_close_price, 2),
+    return {
+        "average_close_price": round(_average(closing_prices), 2),
         "highest_close_price": round(highest_close_price, 2),
         "lowest_close_price": round(lowest_close_price, 2),
 
-        "highest_close_date": highest_close_date,
-        "lowest_close_date": lowest_close_date,
+        "highest_close_date": _last_date_with_close(data, highest_close_price),
+        "lowest_close_date": _last_date_with_close(data, lowest_close_price),
 
-        "highest_price": round(highest_price, 2),
-        "lowest_price": round(lowest_price, 2),
-        "average_daily_range": round(average_daily_range, 2),
+        "highest_price": round(max(day["high"] for day in data), 2),
+        "lowest_price": round(min(day["low"] for day in data), 2),
+        "average_daily_range": round(_average(daily_ranges), 2),
 
-        "trading_dates": trading_dates,
+        "trading_dates": [day["date"] for day in data],
         "closing_prices": closing_prices,
 
-        "average_volume": round(average_volume),
-        "highest_volume": highest_volume,
-        "lowest_volume": lowest_volume,
+        "average_volume": round(_average(trading_volumes)),
+        "highest_volume": max(trading_volumes),
+        "lowest_volume": min(trading_volumes),
 
-        "daily_absolute_changes": daily_absolute_changes,
-        "daily_percentage_changes": daily_percentage_changes
+        "daily_absolute_changes": [day["close"] - day["open"] for day in data],
+        "daily_percentage_changes": [_percentage_change(day) for day in data]
     }
-
-    return historical_results
 
 
 def last_trading_day(data, historical):
+    """Cijfers van de nieuwste dag, vergeleken met het gemiddelde van de periode."""
+    latest = data[-1]
 
-    latest_data = data[-1]
+    open_price = latest["open"]
+    close_price = round(latest["close"], 2)
+    historical_average = historical["average_close_price"]
 
-    trading_date = latest_data['date']
-    open_price = latest_data['open']
-    close_price = round(latest_data['close'], 2)
-    volume = latest_data['volume']
-
-    average_daily_price = (open_price + close_price) / 2
-
-    historical_average_price = historical['average_close_price']
-
-    below_historical_average = close_price < historical_average_price
-    price_difference = close_price - historical_average_price
-
-    last_day_results = {
-        "trading_date": trading_date,
+    return {
+        "trading_date": latest["date"],
         "open_price": open_price,
         "close_price": close_price,
-        "volume": volume,
+        "volume": latest["volume"],
 
-        "average_daily_price": round(average_daily_price, 2),
+        "average_daily_price": round((open_price + close_price) / 2, 2),
 
-        "below_historical_average": below_historical_average,
-        "price_difference": round(price_difference, 2)
+        "below_historical_average": close_price < historical_average,
+        "price_difference": round(close_price - historical_average, 2)
     }
 
-    return last_day_results
+
+def _average(values):
+    return sum(values) / len(values)
+
+
+def _percentage_change(day):
+    """Verandering van open naar slot in procenten; 0 als de openingskoers 0 is."""
+    if day["open"] == 0:
+        return 0
+
+    return (day["close"] - day["open"]) / day["open"] * 100
+
+
+def _last_date_with_close(data, close_price):
+    """Datum van de meest recente dag met deze slotkoers."""
+    return next(day["date"] for day in reversed(data) if day["close"] == close_price)

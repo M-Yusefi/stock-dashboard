@@ -1,18 +1,36 @@
 import json
 
 from django.conf import settings
-from django.shortcuts import render
 from django.http import JsonResponse
+from django.shortcuts import render
 
-from .services.services import get_stock_data
-from .services.services import get_market_index_data
 from .analytics.stock_analyse import analyse
+from .services.services import get_market_index_data, get_stock_data
 
-## Index functies
-MARKET_SYMBOLS = {"^GSPC", "^IXIC", "GC=F", "BTC-USD", "ETH-USD", "CL=F"}
+# Marktkaarten op de startpagina. De template en de API gebruiken allebei deze lijst.
+MARKETS = (
+    {"id": "sp500", "name": "S&P 500", "ticker": "^GSPC"},
+    {"id": "nasdaq", "name": "Nasdaq", "ticker": "^IXIC"},
+    {"id": "gold", "name": "Gold", "ticker": "GC=F"},
+    {"id": "bitcoin", "name": "Bitcoin", "ticker": "BTC-USD"},
+    {"id": "ethereum", "name": "Ethereum", "ticker": "ETH-USD"},
+    {"id": "crude-oil", "name": "Crude Oil", "ticker": "CL=F"},
+)
+MARKET_SYMBOLS = {market["ticker"] for market in MARKETS}
 
+DEFAULT_PERIOD = "1mo"
+VALID_PERIODS = {
+    "5d", "1mo", "2mo", "3mo", "6mo",
+    "1y", "2y", "5y", "10y", "ytd", "max",
+}
+
+# Velden uit het tickerbestand die de zoeksuggesties nodig hebben.
+TICKER_FIELDS = ("symbol", "name", "sector", "country", "ipoyear", "industry")
+
+
+# Startpagina
 def index(request):
-    return render(request, 'stocks/index.html')
+    return render(request, "stocks/index.html", {"markets": MARKETS})
 
 
 def market_index(request):
@@ -27,37 +45,25 @@ def market_index(request):
         return JsonResponse({"error": str(exc)}, status=502)
 
 
-## Search functions
+# Zoeken
 def load_ticker_data():
     ticker_file = settings.BASE_DIR / "nasdaq_full_tickers.json"
-    return [
-        {
-            "symbol": stock["symbol"],
-            "name": stock["name"],
-            "sector": stock["sector"],
-            "country": stock["country"],
-            "ipoyear": stock["ipoyear"],
-            "industry": stock["industry"],
-        }
-        for stock in json.loads(ticker_file.read_text(encoding="utf-8"))
-    ]
+    stocks = json.loads(ticker_file.read_text(encoding="utf-8"))
+
+    return [{field: stock[field] for field in TICKER_FIELDS} for stock in stocks]
+
 
 def ticker_suggestions(request):
     return JsonResponse({"tickers": load_ticker_data()})
 
+
 def search_stock(request):
     ticker = request.GET.get("ticker")
-    period = request.GET.get("period", "1mo")
-    valid_periods = {
-        "5d", "1mo", "2mo", "3mo", "6mo",
-        "1y", "2y", "5y", "10y", "ytd", "max",
-    }
+    period = request.GET.get("period", DEFAULT_PERIOD)
 
-    if period not in valid_periods:
-        period = "1mo"
+    if period not in VALID_PERIODS:
+        period = DEFAULT_PERIOD
 
     stock_data = get_stock_data(ticker, period)
-    analysis_results = analyse(stock_data["history"])
-    response_data = {**stock_data, **analysis_results}
 
-    return JsonResponse(response_data)
+    return JsonResponse({**stock_data, **analyse(stock_data["history"])})

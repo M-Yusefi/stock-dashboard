@@ -1,11 +1,8 @@
-const markets = [
-  { id: "sp500", ticker: "^GSPC" },
-  { id: "nasdaq", ticker: "^IXIC" },
-  { id: "gold", ticker: "GC=F" },
-  { id: "bitcoin", ticker: "BTC-USD" },
-  { id: "ethereum", ticker: "ETH-USD" },
-  { id: "crude-oil", ticker: "CL=F" }
-];
+// De markten staan in views.py; de template zet ze als marktkaarten op de pagina.
+const markets = Array.from(document.querySelectorAll(".market-card"), card => ({
+  id: card.dataset.market,
+  ticker: card.dataset.ticker
+}));
 
 const searchForm = document.getElementById("ticker-search-form");
 const hasTickerQuery = new URLSearchParams(window.location.search).has("ticker");
@@ -54,7 +51,7 @@ function renderMarketNews() {
 
   if (marketNewsCount) marketNewsCount.textContent = String(news.length);
   marketNewsContainer.innerHTML = marketNewsByMarket.size
-    ? window.renderNewsTimeline(news, "No recent market news found.")
+    ? renderNewsTimeline(news, "No recent market news found.")
     : '<p class="empty-state">Loading latest market news...</p>';
 }
 

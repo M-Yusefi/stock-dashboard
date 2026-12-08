@@ -1,15 +1,25 @@
-import requests
-import os
+"""Haalt gegevens op bij Yahoo Finance en zet ze om naar het formaat van de frontend."""
+
 import yfinance as yf
 
-from dotenv import load_dotenv
+# Kolomnamen van yfinance en de namen die de frontend gebruikt.
+HISTORY_COLUMNS = {
+    "Date": "date",
+    "Open": "open",
+    "High": "high",
+    "Low": "low",
+    "Close": "close",
+    "Adj Close": "adjusted_close",
+    "Volume": "volume",
+    "Dividends": "dividends",
+    "Stock Splits": "stock_splits",
+}
 
-## Haalt de gegevens van de standard aandelen in de index pagina
+
 def get_market_index_data(ticker):
-    # 1. Maak een ticker-object aan
+    """Gegevens voor één marktkaart op de startpagina."""
     index = yf.Ticker(ticker)
 
-    # 2. Haal alleen de datasets op die nodig zijn voor de overview
     info = index.info
     history = index.history(period="1mo", interval="1d", auto_adjust=False)
     news = index.news[:4]
@@ -21,10 +31,9 @@ def get_market_index_data(ticker):
     if change_percent is None and price is not None and previous_close:
         change_percent = ((price - previous_close) / previous_close) * 100
 
-    chart = [
-        {"close": close}
-        for close in history["Close"].tolist()
-    ] if not history.empty else []
+    chart = []
+    if not history.empty:
+        chart = [{"close": close} for close in history["Close"].tolist()]
 
     return {
         "symbol": ticker,
@@ -35,21 +44,25 @@ def get_market_index_data(ticker):
         "news": news,
     }
 
-## Haalt de market gegevens van de opgezochte aandeel
+
 def get_stock_data(ticker, period="1mo"):
-    # 1. Maak een ticker-object aan
+    """Gegevens voor de analysepagina van een gezocht aandeel."""
     stock = yf.Ticker(ticker.upper())
 
-    # 2. Haal alleen de datasets op die nodig zijn voor de overview
     info = stock.info
-    history = stock.history(
-        period=period,
-        auto_adjust=False
-    )
+    history = stock.history(period=period, auto_adjust=False)
     raw_news = stock.news
 
-    # 3. Selecteer de bedrijfsinformatie
-    company_info = {
+    return {
+        "company": _company_info(info),
+        "quote": _quote(info),
+        "history": _history_records(history),
+        "news": _news_about(ticker.upper(), raw_news),
+    }
+
+
+def _company_info(info):
+    return {
         "symbol": info.get("symbol"),
         "name": info.get("longName") or info.get("shortName"),
         "sector": info.get("sector"),
@@ -60,8 +73,9 @@ def get_stock_data(ticker, period="1mo"):
         "employees": info.get("fullTimeEmployees"),
     }
 
-    # 4. Selecteer de koersinformatie
-    quote = {
+
+def _quote(info):
+    return {
         "price": info.get("regularMarketPrice") or info.get("currentPrice"),
         "pre_market_price": info.get("preMarketPrice"),
         "previous_close": info.get("regularMarketPreviousClose") or info.get("previousClose"),
@@ -75,53 +89,34 @@ def get_stock_data(ticker, period="1mo"):
         "fifty_two_week_low": info.get("fiftyTwoWeekLow"),
     }
 
-    # 5. Selecteer historische koersgegevens
-    if not history.empty:
-        history = history.reset_index()
 
-        history["Date"] = history["Date"].dt.strftime("%Y-%m-%d")
+def _history_records(history):
+    """Zet de koers-DataFrame om naar een lijst met één dict per handelsdag."""
+    if history.empty:
+        return []
 
-        history = history.rename(columns={
-            "Date": "date",
-            "Open": "open",
-            "High": "high",
-            "Low": "low",
-            "Close": "close",
-            "Adj Close": "adjusted_close",
-            "Volume": "volume",
-            "Dividends": "dividends",
-            "Stock Splits": "stock_splits"
-        })
-        
-        history = history.to_dict(orient="records")
-    else:
-        history = []
+    history = history.reset_index()
+    history["Date"] = history["Date"].dt.strftime("%Y-%m-%d")
 
-    # 6. Selecteer relevante nieuwsgegevens
+    return history.rename(columns=HISTORY_COLUMNS).to_dict(orient="records")
+
+
+def _news_about(ticker, raw_news):
+    """Houdt alleen de nieuwsartikelen over die de gevraagde ticker noemen."""
     news = []
 
     for item in raw_news:
         content = item.get("content", item)
 
-        # Controleer of het nieuws over de gevraagde ticker gaat
-        finance = content.get("finance", {})
-        stock_tickers = finance.get("stockTickers", [])
+        stock_tickers = content.get("finance", {}).get("stockTickers", [])
+        mentioned_tickers = [stock_item.get("symbol") for stock_item in stock_tickers]
 
-        mentioned_tickers = [
-            stock_item.get("symbol")
-            for stock_item in stock_tickers
-        ]
-
-        if ticker.upper() not in mentioned_tickers:
+        if ticker not in mentioned_tickers:
             continue
 
         thumbnail = content.get("thumbnail") or {}
         provider = content.get("provider") or {}
-        article_url = (
-            content.get("clickThroughUrl")
-            or content.get("canonicalUrl")
-            or {}
-        )
+        article_url = content.get("clickThroughUrl") or content.get("canonicalUrl") or {}
 
         news.append({
             "title": content.get("title"),
@@ -133,10 +128,4 @@ def get_stock_data(ticker, period="1mo"):
             "tickers": mentioned_tickers,
         })
 
-    # 7. Geef alle geselecteerde gegevens terug
-    return {
-        "company": company_info,
-        "quote": quote,
-        "history": history,
-        "news": news,
-    }
+    return news
